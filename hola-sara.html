@@ -44,7 +44,7 @@
     font-family: 'Dancing Script', cursive;
     font-size: clamp(48px, 12vw, 72px);
     color: var(--rojo);
-    margin: 12px 0 8px;
+    margin: 0 0 32px;
     line-height: 1.1;
   }
   .tarjeta p { color: #8a4b55; font-size: 17px; margin-bottom: 32px; }
@@ -93,18 +93,6 @@
   .palabra.on { transform: translate(-50%, -50%) scale(1); opacity: 1; }
   .palabra.oscuro { color: var(--rojo-oscuro); }
 
-  #centro {
-    position: absolute; left: 50%; top: 47%;
-    transform: translate(-50%, -50%) scale(0);
-    font-family: 'Dancing Script', cursive;
-    font-weight: 700;
-    color: var(--rojo);
-    text-align: center;
-    line-height: 1;
-    transition: transform 1s cubic-bezier(.3,1.5,.5,1);
-    text-shadow: 0 4px 18px rgba(224, 17, 43, .25);
-  }
-  #centro.on { transform: translate(-50%, -50%) scale(1); }
 
   .flotante {
     position: absolute; bottom: -40px;
@@ -125,7 +113,6 @@
   <section id="inicio">
     <div class="tarjeta">
       <h1>Hola Sara</h1>
-      <p>Tengo algo que decirte…</p>
       <button id="btnContinuar">Continuar</button>
     </div>
   </section>
@@ -174,26 +161,14 @@
     const base = Math.max(9, Math.min(20, escala * 0.6));
     const margen = Math.max(4, base * 0.35);        // separación mínima entre palabras
 
-    // Texto central (se reserva su hueco para que nada lo pise)
-    const centro = document.createElement('div');
-    centro.id = 'centro';
-    const tamCentro = Math.max(28, escala * 2.1);
-    const yCentro = cy + 3 * escala;
-    centro.style.top = yCentro + 'px';
-    centro.style.fontSize = tamCentro + 'px';
-    centro.innerHTML = 'Te quiero,<br>Sara';
-    lienzo.appendChild(centro);
-    const anchoCentro = tamCentro * 4.6, altoCentro = tamCentro * 2.3;
-    const ocupados = [{
-      x1: cx - anchoCentro / 2, x2: cx + anchoCentro / 2,
-      y1: yCentro - altoCentro / 2, y2: yCentro + altoCentro / 2
-    }];
+    const ocupados = [];
 
     // Capas concéntricas: recorremos cada curva y colocamos una palabra
     // solo donde cabe sin tocar a ninguna otra.
     const capas = [
       { s: 1.00, f: 1.00 }, { s: 0.86, f: 0.95 }, { s: 0.72, f: 0.9 },
-      { s: 0.58, f: 0.85 }, { s: 0.44, f: 0.8 }, { s: 0.30, f: 0.75 }
+      { s: 0.58, f: 0.85 }, { s: 0.44, f: 0.8 }, { s: 0.30, f: 0.75 },
+      { s: 0.17, f: 0.75 }, { s: 0.05, f: 0.75 }
     ];
     const palabras = [];
     let i = 0;
@@ -228,10 +203,8 @@
 
     if (animar) {
       palabras.forEach((el, j) => setTimeout(() => el.classList.add('on'), 35 * j));
-      setTimeout(() => centro.classList.add('on'), 35 * palabras.length + 200);
     } else {
       palabras.forEach(el => el.classList.add('on'));
-      centro.classList.add('on');
     }
   }
 
