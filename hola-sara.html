@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hola Sara</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rojo: #e0112b;
+    --rojo-oscuro: #a50d20;
+    --fondo-1: #fff5f7;
+    --fondo-2: #ffe0e6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Quicksand', system-ui, sans-serif;
+    background: radial-gradient(circle at 50% 40%, var(--fondo-1), var(--fondo-2));
+    overflow: hidden;
+    color: var(--rojo);
+  }
+
+  /* ---------- Pantalla 1: Hola Sara ---------- */
+  #inicio {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+    transition: opacity .8s ease, transform .8s ease;
+  }
+  #inicio.oculto { opacity: 0; transform: scale(.9); pointer-events: none; }
+
+  .tarjeta {
+    background: #fff;
+    border-radius: 28px;
+    padding: 56px 48px 44px;
+    width: min(440px, 100%);
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(224, 17, 43, .18), 0 2px 8px rgba(0,0,0,.05);
+    animation: aparecer .9s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .tarjeta .emoji { font-size: 44px; display: inline-block; animation: latido 1.4s infinite; }
+  .tarjeta h1 {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(48px, 12vw, 72px);
+    color: var(--rojo);
+    margin: 12px 0 8px;
+    line-height: 1.1;
+  }
+  .tarjeta p { color: #8a4b55; font-size: 17px; margin-bottom: 32px; }
+
+  #btnContinuar {
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 18px;
+    color: #fff;
+    background: linear-gradient(135deg, #ff3b55, var(--rojo));
+    border: none;
+    border-radius: 999px;
+    padding: 14px 44px;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(224, 17, 43, .35);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  #btnContinuar:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(224, 17, 43, .45); }
+  #btnContinuar:active { transform: translateY(1px); }
+
+  /* ---------- Pantalla 2: Corazón ---------- */
+  #corazon {
+    position: fixed; inset: 0;
+    opacity: 0; pointer-events: none;
+    transition: opacity .6s ease;
+  }
+  #corazon.visible { opacity: 1; pointer-events: auto; }
+
+  #lienzo {
+    position: absolute; inset: 0;
+    animation: latidoSuave 1.6s ease-in-out infinite;
+    animation-play-state: paused;
+  }
+  #corazon.visible #lienzo { animation-play-state: running; }
+
+  .palabra {
+    position: absolute;
+    white-space: nowrap;
+    color: var(--rojo);
+    font-weight: 700;
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+    transition: transform .6s cubic-bezier(.3,1.6,.5,1), opacity .5s ease;
+    text-shadow: 0 1px 0 rgba(255,255,255,.6);
+  }
+  .palabra.on { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  .palabra.oscuro { color: var(--rojo-oscuro); }
+
+  #centro {
+    position: absolute; left: 50%; top: 47%;
+    transform: translate(-50%, -50%) scale(0);
+    font-family: 'Dancing Script', cursive;
+    font-weight: 700;
+    color: var(--rojo);
+    text-align: center;
+    line-height: 1;
+    transition: transform 1s cubic-bezier(.3,1.5,.5,1);
+    text-shadow: 0 4px 18px rgba(224, 17, 43, .25);
+  }
+  #centro.on { transform: translate(-50%, -50%) scale(1); }
+
+  .flotante {
+    position: absolute; bottom: -40px;
+    color: var(--rojo);
+    opacity: .5;
+    animation: subir linear forwards;
+    pointer-events: none;
+  }
+
+  @keyframes aparecer { from { opacity: 0; transform: translateY(30px) scale(.95); } to { opacity: 1; transform: none; } }
+  @keyframes latido { 0%,100% { transform: scale(1); } 15% { transform: scale(1.2); } 30% { transform: scale(1); } 45% { transform: scale(1.12); } }
+  @keyframes latidoSuave { 0%,100% { transform: scale(1); } 15% { transform: scale(1.03); } 30% { transform: scale(1); } 45% { transform: scale(1.02); } }
+  @keyframes subir { to { transform: translateY(-115vh) rotate(25deg); opacity: 0; } }
+</style>
+</head>
+<body>
+
+  <section id="inicio">
+    <div class="tarjeta">
+      <span class="emoji">💌</span>
+      <h1>Hola Sara</h1>
+      <p>Tengo algo que decirte…</p>
+      <button id="btnContinuar">Continuar</button>
+    </div>
+  </section>
+
+  <section id="corazon">
+    <div id="lienzo"></div>
+  </section>
+
+<script>
+  const frases = [
+    "Te quiero", "I love you", "Je t'aime", "Ich liebe dich", "Ti amo",
+    "Eu te amo", "Ik hou van jou", "Jag älskar dig", "Kocham cię", "Я тебя люблю",
+    "我爱你", "愛してる", "사랑해", "أحبك", "Σ'αγαπώ", "Seni seviyorum",
+    "Mahal kita", "Aku cinta kamu", "Te iubesc", "Szeretlek", "Miluji tě",
+    "Rakastan sinua", "Jeg elsker dig", "Volim te", "T'estimo", "Maite zaitut",
+    "Quérote", "Nakupenda", "Mi amas vin", "Ég elska þig", "Is breá liom thú",
+    "Я тебе кохаю", "ฉันรักเธอ", "Te amo", "Aloha au iā ʻoe", "Rwy'n dy garu di"
+  ];
+
+  const inicio = document.getElementById('inicio');
+  const corazon = document.getElementById('corazon');
+  const lienzo = document.getElementById('lienzo');
+  let abierto = false;
+
+  // Curva clásica del corazón (t de 0 a 2π)
+  function puntoCorazon(t) {
+    const x = 16 * Math.pow(Math.sin(t), 3);
+    const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+    return { x, y: -y };
+  }
+
+  function construirCorazon(animar) {
+    lienzo.innerHTML = '';
+    const W = window.innerWidth, H = window.innerHeight;
+    const escala = Math.min(W / 38, H / 33);        // tamaño del corazón gigante
+    const cx = W / 2, cy = H / 2 - escala * 2.5;    // la curva va de y=-12 a y=17
+    const base = Math.max(7, Math.min(20, escala * 0.62));
+    const movil = W < 600;
+
+    // Muestreo de la curva por longitud de arco (palabras repartidas por igual)
+    const muestras = [];
+    let total = 0, prev = puntoCorazon(0);
+    for (let m = 0; m <= 2000; m++) {
+      const p = puntoCorazon((m / 2000) * Math.PI * 2);
+      total += Math.hypot(p.x - prev.x, p.y - prev.y);
+      muestras.push({ p, d: total });
+      prev = p;
+    }
+    function puntoEn(fr) {
+      const objetivo = fr * total;
+      return (muestras.find(m => m.d >= objetivo) || muestras[muestras.length - 1]).p;
+    }
+
+    // Capas concéntricas: de fuera hacia dentro
+    const capas = [
+      { s: 1.00, n: movil ? 22 : 30, f: 1.00 },
+      { s: 0.78, n: movil ? 15 : 22, f: 0.90 },
+      { s: 0.56, n: movil ? 9 : 14, f: 0.80 },
+    ];
+
+    const palabras = [];
+    let i = 0;
+    capas.forEach((capa, ci) => {
+      for (let k = 0; k < capa.n; k++) {
+        const p = puntoEn((k + (ci % 2) * 0.5) / capa.n);
+        const el = document.createElement('span');
+        el.className = 'palabra' + (ci % 2 ? ' oscuro' : '');
+        el.textContent = frases[i++ % frases.length];
+        el.style.left = (cx + p.x * escala * capa.s) + 'px';
+        el.style.top = (cy + p.y * escala * capa.s) + 'px';
+        el.style.fontSize = (base * capa.f) + 'px';
+        lienzo.appendChild(el);
+        palabras.push(el);
+      }
+    });
+
+    const centro = document.createElement('div');
+    centro.id = 'centro';
+    centro.style.top = (cy + 3 * escala) + 'px';
+    centro.style.fontSize = Math.max(28, escala * 2.1) + 'px';
+    centro.innerHTML = 'Te quiero,<br>Sara ❤';
+    lienzo.appendChild(centro);
+
+    if (animar) {
+      palabras.forEach((el, j) => setTimeout(() => el.classList.add('on'), 40 * j));
+      setTimeout(() => centro.classList.add('on'), 40 * palabras.length + 200);
+    } else {
+      palabras.forEach(el => el.classList.add('on'));
+      centro.classList.add('on');
+    }
+  }
+
+  function corazonFlotante() {
+    const h = document.createElement('span');
+    h.className = 'flotante';
+    h.textContent = '❤';
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.fontSize = (12 + Math.random() * 22) + 'px';
+    h.style.animationDuration = (6 + Math.random() * 6) + 's';
+    corazon.appendChild(h);
+    setTimeout(() => h.remove(), 12000);
+  }
+
+  document.getElementById('btnContinuar').addEventListener('click', () => {
+    inicio.classList.add('oculto');
+    setTimeout(() => {
+      corazon.classList.add('visible');
+      abierto = true;
+      construirCorazon(true);
+      setInterval(corazonFlotante, 500);
+    }, 500);
+  });
+
+  let espera;
+  window.addEventListener('resize', () => {
+    if (!abierto) return;
+    clearTimeout(espera);
+    espera = setTimeout(() => construirCorazon(false), 150);
+  });
+</script>
+</body>
+</html>
