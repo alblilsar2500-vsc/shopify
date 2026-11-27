@@ -124,7 +124,6 @@
 
   <section id="inicio">
     <div class="tarjeta">
-      <span class="emoji">💌</span>
       <h1>Hola Sara</h1>
       <p>Tengo algo que decirte…</p>
       <button id="btnContinuar">Continuar</button>
@@ -158,85 +157,91 @@
     return { x, y: -y };
   }
 
+  const medidor = document.createElement('canvas').getContext('2d');
+  function anchoTexto(texto, px) {
+    medidor.font = `700 ${px}px Quicksand, system-ui, sans-serif`;
+    return medidor.measureText(texto).width;
+  }
+  function chocan(a, b) {
+    return a.x1 < b.x2 && a.x2 > b.x1 && a.y1 < b.y2 && a.y2 > b.y1;
+  }
+
   function construirCorazon(animar) {
     lienzo.innerHTML = '';
     const W = window.innerWidth, H = window.innerHeight;
-    const escala = Math.min(W / 38, H / 33);        // tamaño del corazón gigante
+    const escala = Math.min(W / 36, H / 32);        // tamaño del corazón gigante
     const cx = W / 2, cy = H / 2 - escala * 2.5;    // la curva va de y=-12 a y=17
-    const base = Math.max(7, Math.min(20, escala * 0.62));
-    const movil = W < 600;
+    const base = Math.max(9, Math.min(20, escala * 0.6));
+    const margen = Math.max(4, base * 0.35);        // separación mínima entre palabras
 
-    // Muestreo de la curva por longitud de arco (palabras repartidas por igual)
-    const muestras = [];
-    let total = 0, prev = puntoCorazon(0);
-    for (let m = 0; m <= 2000; m++) {
-      const p = puntoCorazon((m / 2000) * Math.PI * 2);
-      total += Math.hypot(p.x - prev.x, p.y - prev.y);
-      muestras.push({ p, d: total });
-      prev = p;
-    }
-    function puntoEn(fr) {
-      const objetivo = fr * total;
-      return (muestras.find(m => m.d >= objetivo) || muestras[muestras.length - 1]).p;
-    }
+    // Texto central (se reserva su hueco para que nada lo pise)
+    const centro = document.createElement('div');
+    centro.id = 'centro';
+    const tamCentro = Math.max(28, escala * 2.1);
+    const yCentro = cy + 3 * escala;
+    centro.style.top = yCentro + 'px';
+    centro.style.fontSize = tamCentro + 'px';
+    centro.innerHTML = 'Te quiero,<br>Sara';
+    lienzo.appendChild(centro);
+    const anchoCentro = tamCentro * 4.6, altoCentro = tamCentro * 2.3;
+    const ocupados = [{
+      x1: cx - anchoCentro / 2, x2: cx + anchoCentro / 2,
+      y1: yCentro - altoCentro / 2, y2: yCentro + altoCentro / 2
+    }];
 
-    // Capas concéntricas: de fuera hacia dentro
+    // Capas concéntricas: recorremos cada curva y colocamos una palabra
+    // solo donde cabe sin tocar a ninguna otra.
     const capas = [
-      { s: 1.00, n: movil ? 22 : 30, f: 1.00 },
-      { s: 0.78, n: movil ? 15 : 22, f: 0.90 },
-      { s: 0.56, n: movil ? 9 : 14, f: 0.80 },
+      { s: 1.00, f: 1.00 }, { s: 0.86, f: 0.95 }, { s: 0.72, f: 0.9 },
+      { s: 0.58, f: 0.85 }, { s: 0.44, f: 0.8 }, { s: 0.30, f: 0.75 }
     ];
-
     const palabras = [];
     let i = 0;
     capas.forEach((capa, ci) => {
-      for (let k = 0; k < capa.n; k++) {
-        const p = puntoEn((k + (ci % 2) * 0.5) / capa.n);
+      const px = base * capa.f;
+      const alto = px * 1.25;
+      const pasos = 1500;
+      for (let k = 0; k < pasos; k++) {
+        const p = puntoCorazon((k / pasos) * Math.PI * 2 + ci * 0.37);
+        const x = cx + p.x * escala * capa.s;
+        const y = cy + p.y * escala * capa.s;
+        const texto = frases[i % frases.length];
+        const ancho = anchoTexto(texto, px);
+        const caja = {
+          x1: x - ancho / 2 - margen, x2: x + ancho / 2 + margen,
+          y1: y - alto / 2 - margen / 2, y2: y + alto / 2 + margen / 2
+        };
+        if (caja.x1 < 4 || caja.x2 > W - 4 || caja.y1 < 4 || caja.y2 > H - 4) continue;
+        if (ocupados.some(o => chocan(o, caja))) continue;
+        ocupados.push(caja);
         const el = document.createElement('span');
         el.className = 'palabra' + (ci % 2 ? ' oscuro' : '');
-        el.textContent = frases[i++ % frases.length];
-        el.style.left = (cx + p.x * escala * capa.s) + 'px';
-        el.style.top = (cy + p.y * escala * capa.s) + 'px';
-        el.style.fontSize = (base * capa.f) + 'px';
+        el.textContent = texto;
+        el.style.left = x + 'px';
+        el.style.top = y + 'px';
+        el.style.fontSize = px + 'px';
         lienzo.appendChild(el);
         palabras.push(el);
+        i++;
       }
     });
 
-    const centro = document.createElement('div');
-    centro.id = 'centro';
-    centro.style.top = (cy + 3 * escala) + 'px';
-    centro.style.fontSize = Math.max(28, escala * 2.1) + 'px';
-    centro.innerHTML = 'Te quiero,<br>Sara ❤';
-    lienzo.appendChild(centro);
-
     if (animar) {
-      palabras.forEach((el, j) => setTimeout(() => el.classList.add('on'), 40 * j));
-      setTimeout(() => centro.classList.add('on'), 40 * palabras.length + 200);
+      palabras.forEach((el, j) => setTimeout(() => el.classList.add('on'), 35 * j));
+      setTimeout(() => centro.classList.add('on'), 35 * palabras.length + 200);
     } else {
       palabras.forEach(el => el.classList.add('on'));
       centro.classList.add('on');
     }
   }
 
-  function corazonFlotante() {
-    const h = document.createElement('span');
-    h.className = 'flotante';
-    h.textContent = '❤';
-    h.style.left = Math.random() * 100 + 'vw';
-    h.style.fontSize = (12 + Math.random() * 22) + 'px';
-    h.style.animationDuration = (6 + Math.random() * 6) + 's';
-    corazon.appendChild(h);
-    setTimeout(() => h.remove(), 12000);
-  }
-
-  document.getElementById('btnContinuar').addEventListener('click', () => {
+  document.getElementById('btnContinuar').addEventListener('click', async () => {
     inicio.classList.add('oculto');
+    try { await document.fonts.load('700 16px Quicksand'); } catch (e) {}
     setTimeout(() => {
       corazon.classList.add('visible');
       abierto = true;
       construirCorazon(true);
-      setInterval(corazonFlotante, 500);
     }, 500);
   });
 
