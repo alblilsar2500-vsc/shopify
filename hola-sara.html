@@ -7,16 +7,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --rojo: #e0112b;
-    --rojo-oscuro: #a50d20;
-    --fondo-1: #fff5f7;
-    --fondo-2: #ffe0e6;
+    --rojo: #ff2d4b;
+    --rojo-oscuro: #d4102e;
+    --fondo-1: #2a0710;
+    --fondo-2: #0a0204;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
   body {
     font-family: 'Quicksand', system-ui, sans-serif;
-    background: radial-gradient(circle at 50% 40%, var(--fondo-1), var(--fondo-2));
+    background: radial-gradient(ellipse at 50% 45%, var(--fondo-1) 0%, var(--fondo-2) 70%);
     overflow: hidden;
     color: var(--rojo);
   }
@@ -31,12 +31,14 @@
   #inicio.oculto { opacity: 0; transform: scale(.9); pointer-events: none; }
 
   .tarjeta {
-    background: #fff;
+    background: rgba(255, 255, 255, .04);
+    border: 1px solid rgba(255, 45, 75, .25);
+    backdrop-filter: blur(6px);
     border-radius: 28px;
     padding: 56px 48px 44px;
     width: min(440px, 100%);
     text-align: center;
-    box-shadow: 0 20px 60px rgba(224, 17, 43, .18), 0 2px 8px rgba(0,0,0,.05);
+    box-shadow: 0 0 80px rgba(255, 45, 75, .15), inset 0 0 40px rgba(255, 45, 75, .05);
     animation: aparecer .9s cubic-bezier(.2,.8,.2,1) both;
   }
   .tarjeta .emoji { font-size: 44px; display: inline-block; animation: latido 1.4s infinite; }
@@ -44,6 +46,7 @@
     font-family: 'Dancing Script', cursive;
     font-size: clamp(48px, 12vw, 72px);
     color: var(--rojo);
+    text-shadow: 0 0 24px rgba(255, 45, 75, .55);
     margin: 0 0 32px;
     line-height: 1.1;
   }
@@ -54,15 +57,15 @@
     font-weight: 700;
     font-size: 18px;
     color: #fff;
-    background: linear-gradient(135deg, #ff3b55, var(--rojo));
+    background: linear-gradient(135deg, #ff4d66, var(--rojo-oscuro));
     border: none;
     border-radius: 999px;
     padding: 14px 44px;
     cursor: pointer;
-    box-shadow: 0 8px 24px rgba(224, 17, 43, .35);
+    box-shadow: 0 0 28px rgba(255, 45, 75, .45);
     transition: transform .15s ease, box-shadow .15s ease;
   }
-  #btnContinuar:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(224, 17, 43, .45); }
+  #btnContinuar:hover { transform: translateY(-2px); box-shadow: 0 0 40px rgba(255, 45, 75, .7); }
   #btnContinuar:active { transform: translateY(1px); }
 
   /* ---------- Pantalla 2: Corazón ---------- */
@@ -88,7 +91,7 @@
     transform: translate(-50%, -50%) scale(0);
     opacity: 0;
     transition: transform .6s cubic-bezier(.3,1.6,.5,1), opacity .5s ease;
-    text-shadow: 0 1px 0 rgba(255,255,255,.6);
+    text-shadow: 0 0 10px rgba(255, 45, 75, .6);
   }
   .palabra.on { transform: translate(-50%, -50%) scale(1); opacity: 1; }
   .palabra.oscuro { color: var(--rojo-oscuro); }
