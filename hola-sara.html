@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hola Sara</title>
-<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<title>Para ti, Sara</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --rojo: #ff2d4b;
@@ -16,7 +16,7 @@
   html, body { height: 100%; }
   body {
     font-family: 'Quicksand', system-ui, sans-serif;
-    background: radial-gradient(ellipse at 50% 45%, var(--fondo-1) 0%, var(--fondo-2) 70%);
+    background: radial-gradient(ellipse at 50% 40%, #1c0609 0%, #080203 75%);
     overflow: hidden;
     color: var(--rojo);
   }
@@ -28,45 +28,53 @@
     padding: 16px;
     transition: opacity .8s ease, transform .8s ease;
   }
-  #inicio.oculto { opacity: 0; transform: scale(.9); pointer-events: none; }
+  #inicio.oculto { opacity: 0; transform: scale(1.04); pointer-events: none; }
 
-  .tarjeta {
-    background: rgba(255, 255, 255, .04);
-    border: 1px solid rgba(255, 45, 75, .25);
-    backdrop-filter: blur(6px);
-    border-radius: 28px;
-    padding: 56px 48px 44px;
-    width: min(560px, 100%);
-    text-align: center;
-    box-shadow: 0 0 80px rgba(255, 45, 75, .15), inset 0 0 40px rgba(255, 45, 75, .05);
-    animation: aparecer .9s cubic-bezier(.2,.8,.2,1) both;
-  }
-  .tarjeta .emoji { font-size: 44px; display: inline-block; animation: latido 1.4s infinite; }
-  .tarjeta h1 {
-    font-family: 'Dancing Script', cursive;
-    font-size: clamp(48px, 12vw, 72px);
+  .portada { text-align: center; }
+  .portada h1 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 300;
     color: var(--rojo);
-    text-shadow: 0 0 24px rgba(255, 45, 75, .55);
-    margin: 0 0 32px;
-    line-height: 1.1;
+    line-height: 1;
   }
-  .tarjeta p { color: #8a4b55; font-size: 17px; margin-bottom: 32px; }
+  .portada .para {
+    display: block;
+    font-size: clamp(14px, 2.4vw, 18px);
+    letter-spacing: .5em;
+    text-transform: uppercase;
+    margin-right: -.5em;               /* compensa el espaciado final */
+    color: #e9c9cd;
+    animation: subirSuave 1.2s .2s cubic-bezier(.2,.7,.2,1) both;
+  }
+  .portada .nombre {
+    display: block;
+    font-style: italic;
+    font-size: clamp(96px, 26vw, 200px);
+    margin-top: .12em;
+    animation: subirSuave 1.4s .5s cubic-bezier(.2,.7,.2,1) both;
+  }
+  .portada .linea {
+    width: 1px; height: 56px;
+    margin: 28px auto 32px;
+    background: linear-gradient(var(--rojo), transparent);
+    animation: aparecerLinea 1s 1.1s ease both;
+    transform-origin: top;
+  }
 
   #btnContinuar {
-    font-family: inherit;
-    font-weight: 700;
-    font-size: 18px;
-    color: #fff;
-    background: linear-gradient(135deg, #ff4d66, var(--rojo-oscuro));
-    border: none;
-    border-radius: 999px;
-    padding: 14px 44px;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 15px;
+    letter-spacing: .4em;
+    text-transform: uppercase;
+    color: #e9c9cd;
+    background: transparent;
+    border: 1px solid rgba(255, 45, 75, .5);
+    padding: 16px 40px 16px calc(40px + .4em);
     cursor: pointer;
-    box-shadow: 0 0 28px rgba(255, 45, 75, .45);
-    transition: transform .15s ease, box-shadow .15s ease;
+    transition: background .4s ease, color .4s ease, border-color .4s ease;
+    animation: subirSuave 1s 1.4s ease both;
   }
-  #btnContinuar:hover { transform: translateY(-2px); box-shadow: 0 0 40px rgba(255, 45, 75, .7); }
-  #btnContinuar:active { transform: translateY(1px); }
+  #btnContinuar:hover { background: var(--rojo); border-color: var(--rojo); color: #120407; }
 
   /* ---------- Pantalla 2: Corazón ---------- */
   #corazon {
@@ -105,6 +113,8 @@
     pointer-events: none;
   }
 
+  @keyframes subirSuave { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  @keyframes aparecerLinea { from { transform: scaleY(0); } to { transform: scaleY(1); } }
   @keyframes aparecer { from { opacity: 0; transform: translateY(30px) scale(.95); } to { opacity: 1; transform: none; } }
   @keyframes latido { 0%,100% { transform: scale(1); } 15% { transform: scale(1.2); } 30% { transform: scale(1); } 45% { transform: scale(1.12); } }
   @keyframes latidoSuave { 0%,100% { transform: scale(1); } 15% { transform: scale(1.03); } 30% { transform: scale(1); } 45% { transform: scale(1.02); } }
@@ -114,8 +124,9 @@
 <body>
 
   <section id="inicio">
-    <div class="tarjeta">
-      <h1>Para ti, Sara</h1>
+    <div class="portada">
+      <h1><span class="para">Para ti</span><span class="nombre">Sara</span></h1>
+      <div class="linea"></div>
       <button id="btnContinuar">Continuar</button>
     </div>
   </section>
@@ -127,12 +138,12 @@
 <script>
   const frases = [
     "Te quiero", "I love you", "Je t'aime", "Ich liebe dich", "Ti amo",
-    "Eu te amo", "Ik hou van jou", "Jag älskar dig", "Kocham cię", "Я тебя люблю",
+    "Ik hou van jou", "Jag älskar dig", "Kocham cię", "Я тебя люблю",
     "我爱你", "愛してる", "사랑해", "أحبك", "Σ'αγαπώ", "Seni seviyorum",
     "Mahal kita", "Aku cinta kamu", "Te iubesc", "Szeretlek", "Miluji tě",
     "Rakastan sinua", "Jeg elsker dig", "Volim te", "T'estimo", "Maite zaitut",
     "Quérote", "Nakupenda", "Mi amas vin", "Ég elska þig", "Is breá liom thú",
-    "Я тебе кохаю", "ฉันรักเธอ", "Te amo", "Aloha au iā ʻoe", "Rwy'n dy garu di"
+    "Я тебе кохаю", "ฉันรักเธอ", "Aloha au iā ʻoe", "Rwy'n dy garu di"
   ];
 
   const inicio = document.getElementById('inicio');
