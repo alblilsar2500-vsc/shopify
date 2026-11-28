@@ -14,6 +14,8 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
+  html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+  body { overscroll-behavior: none; touch-action: manipulation; }
   body {
     font-family: 'Quicksand', system-ui, sans-serif;
     background: radial-gradient(ellipse at 50% 40%, #1c0609 0%, #080203 75%);
@@ -74,7 +76,7 @@
     transition: transform .2s ease, background .2s ease;
     animation: subirSuave 1s 1.4s ease both;
   }
-  #btnContinuar:hover { background: #ff4d66; transform: translateY(-2px) scale(1.04); }
+  @media (hover: hover) { #btnContinuar:hover { background: #ff4d66; transform: translateY(-2px) scale(1.04); } }
   #btnContinuar:active { transform: scale(.97); }
 
   /* ---------- Pantalla 2: Corazón ---------- */
@@ -178,9 +180,14 @@
   function construirCorazon(animar) {
     lienzo.innerHTML = '';
     const W = window.innerWidth, H = window.innerHeight;
-    const escala = Math.min(W / 36, H / 32);        // tamaño del corazón gigante
-    const cx = W / 2, cy = H / 2 - escala * 2.5;    // la curva va de y=-12 a y=17
-    const base = Math.max(9, Math.min(20, escala * 0.6));
+    const vertical = H > W * 1.15;                  // móvil en vertical
+    // Tamaño de letra según pantalla (en móvil, letra legible)
+    const base = vertical ? Math.max(11.5, Math.min(16, W / 30)) : Math.max(9, Math.min(20, Math.min(W / 36, H / 32) * 0.6));
+    // Escala horizontal: dejamos sitio en los bordes para que quepan las palabras
+    const ex = vertical ? (W - base * 6) / 32 : Math.min(W / 36, H / 32);
+    // Escala vertical: en móvil estiramos el corazón para aprovechar la altura
+    const ey = vertical ? Math.min((H - 80) / 30, ex * 1.5) : ex;
+    const cx = W / 2, cy = H / 2 - ey * 2.5;        // la curva va de y=-12 a y=17
     const margen = Math.max(4, base * 0.35);        // separación mínima entre palabras
 
     const ocupados = [];
@@ -195,21 +202,32 @@
     const palabras = [];
     let i = 0;
     capas.forEach((capa, ci) => {
-      const px = base * capa.f;
+      const px = vertical ? Math.max(10.5, base * capa.f) : base * capa.f;
       const alto = px * 1.25;
-      const pasos = 1500;
+      const pasos = vertical ? 700 : 1500;
       for (let k = 0; k < pasos; k++) {
         const p = puntoCorazon((k / pasos) * Math.PI * 2 + ci * 0.37);
-        const x = cx + p.x * escala * capa.s;
-        const y = cy + p.y * escala * capa.s;
-        const texto = frases[i % frases.length];
-        const ancho = anchoTexto(texto, px);
-        const caja = {
-          x1: x - ancho / 2 - margen, x2: x + ancho / 2 + margen,
-          y1: y - alto / 2 - margen / 2, y2: y + alto / 2 + margen / 2
-        };
-        if (caja.x1 < 4 || caja.x2 > W - 4 || caja.y1 < 4 || caja.y2 > H - 4) continue;
-        if (ocupados.some(o => chocan(o, caja))) continue;
+        const x = cx + p.x * ex * capa.s;
+        const y = cy + p.y * ey * capa.s;
+        // Probamos la frase que toca; si no cabe, otras más cortas para no dejar huecos
+        let texto = null, caja = null, salto = 0;
+        for (let intento = 0; intento < 10; intento++) {
+          const t = frases[(i + intento) % frases.length];
+          const ancho = anchoTexto(t, px);
+          const c = {
+            x1: x - ancho / 2 - margen, x2: x + ancho / 2 + margen,
+            y1: y - alto / 2 - margen / 2, y2: y + alto / 2 + margen / 2
+          };
+          if (c.x1 < 4 || c.x2 > W - 4 || c.y1 < 4 || c.y2 > H - 4) continue;
+          if (ocupados.some(o => chocan(o, c))) continue;
+          texto = t; caja = c; salto = intento;
+          break;
+        }
+        if (!texto) continue;
+        if (salto) {                                   // la frase saltada va justo después
+          const a = (i + salto) % frases.length, b = i % frases.length;
+          [frases[a], frases[b]] = [frases[b], frases[a]];
+        }
         ocupados.push(caja);
         const el = document.createElement('span');
         el.className = 'palabra' + (ci % 2 ? ' oscuro' : '');
@@ -233,7 +251,7 @@
 
     // Cuando está lleno, pequeña pausa y ¡explota!
     clearTimeout(temporizadorExplosion);
-    temporizadorExplosion = setTimeout(() => explotar(palabras, cx, cy + 2.5 * escala), lleno + 900);
+    temporizadorExplosion = setTimeout(() => explotar(palabras, cx, cy + 2.5 * ey), lleno + 900);
   }
 
   let temporizadorExplosion, explotado = false;
@@ -267,9 +285,12 @@
     }, 500);
   });
 
-  let espera;
+  let espera, anchoPrevio = window.innerWidth;
   window.addEventListener('resize', () => {
     if (!abierto || explotado) return;
+    // En móvil la barra del navegador cambia la altura: solo reconstruimos si cambia el ancho
+    if (window.innerWidth === anchoPrevio) return;
+    anchoPrevio = window.innerWidth;
     clearTimeout(espera);
     espera = setTimeout(() => construirCorazon(false), 150);
   });
